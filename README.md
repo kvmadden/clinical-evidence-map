@@ -147,3 +147,7 @@ The published scores describe the archived reader revisions. Verify those scores
 The unit suite includes a byte-for-byte packet rebuild. The browser suite covers review actions, persistence, keyboard access, overflow and WCAG AA checks at 1440×900, 430×932 and 390×844 in light and dark. `npm run media` records the review GIF in a visible local browser.
 
 </details>
+
+## Copyright
+
+Copyright Kevin Madden. All rights reserved. Shared for viewing as portfolio work. No license is granted to use, copy or modify.
