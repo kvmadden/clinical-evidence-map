@@ -26,6 +26,7 @@ Tests cover reading rules, source citations, missing pages and review actions. S
 npm run typecheck
 npm test
 node scripts/portfolio-aggregate.mjs --check
+node scripts/eval-abstention.mjs --check
 ```
 
 The [public aggregate method](eval/PORTFOLIO-AGGREGATE.md) explains which published totals can be regenerated without private evaluation inputs. The [evaluation report](docs/EVALUATION.md) records failures, baselines and limitations. Full evaluation replay requires the separately held inputs.
@@ -130,8 +131,24 @@ npm run summary -- eval/packets/packet-001.md
 | Link evidence | Entities, fictional criteria ID and the coverage ledger | Found, not documented or needs-review status with supporting spans and a reason. Not documented only when nothing blocks that claim |
 | Verify | Summary sentences and citations | Exact-citation support or a review flag for each sentence |
 | Audit | Review action, target and note | Append-only, hash-chained local event |
+| Abstention & provenance | Scored predictions, multi-rater labels and page spans | Selective risk-coverage curves, AURC, exact Clopper-Pearson false-approval bounds, Fleiss kappa, Krippendorff nominal alpha and OCR-tolerant Unicode code-point span verification |
 
-[Typed contracts](services/contracts.ts), [workflow and build decisions](docs/HOW-BUILT.md), [the generator spec](eval/GENERATOR-SPEC.md), [terminology sources](docs/TERMINOLOGY.md) and [evaluation method and results](docs/EVALUATION.md) make the boundaries inspectable.
+[Typed contracts](services/contracts.ts), [selective abstention math](services/abstention/selectiveAbstention.mjs), [workflow and build decisions](docs/HOW-BUILT.md), [the generator spec](eval/GENERATOR-SPEC.md), [terminology sources](docs/TERMINOLOGY.md) and [evaluation method and results](docs/EVALUATION.md) make the boundaries inspectable.
+
+## Selective abstention, reliability and span provenance
+
+Prior-authorization review tools need calibrated abstention boundaries rather than raw point accuracy alone. The zero-dependency module in `services/abstention/selectiveAbstention.mjs` and its CLI in `scripts/eval-abstention.mjs` implement four deterministic checks:
+
+- **Selective prediction and risk-coverage curves (`computeRiskCoverageCurve`, `computeAURC`):** Computes empirical Geifman and El-Yaniv selective risk across coverage operating points with tie-invariant group loss averaging, plus exact step and trapezoidal Area Under the Risk-Coverage Curve (AURC) and excess AURC above an oracle ranker.
+- **Exact Clopper-Pearson false-approval calibration (`clopperPearsonUpperBound`, `calibrateAbstentionThreshold`):** Solves the minimum confidence or margin threshold where the exact one-sided `(1 - delta)` binomial upper bound on silent false approvals stays at or below `alpha`, failing closed to `abstainAll` when sample size cannot certify the target risk. On the 24-packet `holdout-v2` routing evaluation (`0` silent errors across `73` auto-decisions), the exact 95% one-sided upper bound is `4.02%`.
+- **Multi-rater nominal reliability (`fleissKappa`, `krippendorffAlphaNominal`):** Measures criterion ambiguity across blind model or reviewer panels, handling incomplete rater assignments in Krippendorff nominal alpha. Across the four blind `holdout-v2` model families (`120` criteria), overall Fleiss kappa is `0.9696` and Krippendorff nominal alpha is `0.9697`, isolating remaining rubric ambiguity to `lab` (`0.9215`) and `prior` (`0.9239`).
+- **OCR-tolerant Unicode code-point provenance (`verifyVerbatimSpan`):** Validates `[start, end)` offsets in Unicode code points rather than UTF-16 code units, records `whitespace_normalized` audit flags when OCR line wraps or non-breaking spaces are normalized, and flags `conflicting_numeric_dose` when two cited pages state different numeric strengths for the same drug while treating unit-equivalent strengths (`500 mcg` vs `0.5 mg`) as consistent.
+
+```sh
+node scripts/eval-abstention.mjs
+node scripts/eval-abstention.mjs --alpha 0.05 --delta 0.05 --json
+node scripts/eval-abstention.mjs --check
+```
 
 ## Verify the build
 

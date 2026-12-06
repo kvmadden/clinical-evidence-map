@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run TypeScript typecheck
+        run: npm run typecheck
+      - name: Run unit, corpus, and selective abstention tests
+        run: npm test
+      - name: Verify cleared portfolio aggregate
+        run: node scripts/portfolio-aggregate.mjs --check
+      - name: Verify selective abstention and provenance CLI
+        run: node scripts/eval-abstention.mjs --check
