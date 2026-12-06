@@ -6,7 +6,7 @@ It reads fictional fax-style pages, links findings to exact source lines, and as
 
 ## Try it
 
-Open the [public review queue demo](https://kvmadden.com/projects/clinical-evidence-map/#try) without an account. Follow a finding back to the packet, then inspect a case with ambiguous dates or a missing page.
+Open the [public review queue demo](https://kvmadden.com/evidence#try) without an account. Follow a finding back to the packet, then inspect a case with ambiguous dates or a missing page.
 
 To run the archived review workspace locally, clone this repository and run:
 
